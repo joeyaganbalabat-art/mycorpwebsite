@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Corporation Investor Tools</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #interestResult, #shareholderResult {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h1>Your Corporation Investor Tools</h1>
+    <p>Welcome to our simple calculator for investors and shareholders. Use the tools below to estimate interest and distributions.</p>
+
+    <h2>1. Interest Calculator</h2>
+    <form id="interestForm">
+        <label for="principal">Principal Amount ($):</label>
+        <input type="number" id="principal" required min="0" step="0.01">
+
+        <label for="rate">Annual Interest Rate (%):</label>
+        <input type="number" id="rate" required min="0" step="0.01">
+
+        <label for="time">Time Period (Years):</label>
+        <input type="number" id="time" required min="0" step="0.01">
+
+        <button type="button" onclick="calculateInterest()">Calculate Interest</button>
+    </form>
+    <div id="interestResult"></div>
+
+    <h2>2. Shareholder Distribution Tool</h2>
+    <p>Enter total interest/profit from above, then add shareholders and their shares to see percentages and distributed amounts.</p>
+    <form id="shareholderForm">
+        <label for="totalInterest">Total Interest/Profit to Distribute ($):</label>
+        <input type="number" id="totalInterest" required min="0" step="0.01">
+
+        <label for="shareholders">Shareholders (comma-separated names):</label>
+        <input type="text" id="shareholderNames" required placeholder="e.g., Investor A, Investor B">
+
+        <label for="shares">Their Shares (comma-separated numbers):</label>
+        <input type="text" id="sharesInput" required placeholder="e.g., 100, 200">
+
+        <button type="button" onclick="calculateShareholders()">Calculate Distribution</button>
+    </form>
+    <div id="shareholderResult"></div>
+
+    <script>
+        function calculateInterest() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rate = parseFloat(document.getElementById('rate').value);
+            const time = parseFloat(document.getElementById('time').value);
+
+            if (isNaN(principal) || isNaN(rate) || isNaN(time)) {
+                alert('Please enter valid numbers.');
+                return;
+            }
+
+            const interest = (principal * rate * time) / 100;
+            const total = principal + interest;
+
+            document.getElementById('interestResult').innerHTML = `
+                Simple Interest: $${interest.toFixed(2)}<br>
+                Total Amount: $${total.toFixed(2)}
+            `;
+        }
+
+        function calculateShareholders() {
+            const totalInterest = parseFloat(document.getElementById('totalInterest').value);
+            const names = document.getElementById('shareholderNames').value.split(',').map(name => name.trim());
+            const shares = document.getElementById('sharesInput').value.split(',').map(share => parseFloat(share.trim()));
+
+            if (names.length !== shares.length || names.length === 0 || isNaN(totalInterest)) {
+                alert('Please enter matching names and shares, and a valid total.');
+                return;
+            }
+
+            const totalShares = shares.reduce((sum, share) => sum + share, 0);
+            if (totalShares === 0) {
+                alert('Total shares cannot be zero.');
+                return;
+            }
+
+            let tableHTML = '<table><tr><th>Shareholder</th><th>Shares</th><th>Percentage (%)</th><th>Distributed Amount ($)</th></tr>';
+            shares.forEach((share, index) => {
+                const percentage = (share / totalShares) * 100;
+                const amount = (share / totalShares) * totalInterest;
+                tableHTML += `<tr><td>${names[index]}</td><td>${share}</td><td>${percentage.toFixed(2)}</td><td>${amount.toFixed(2)}</td></tr>`;
+            });
+            tableHTML += '</table>';
+
+            document.getElementById('shareholderResult').innerHTML = `
+                Total Shares: ${totalShares}<br>
+                ${tableHTML}
+            `;
+        }
+    </script>
+</body>
+</html>
